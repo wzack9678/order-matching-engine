@@ -1,7 +1,7 @@
 import java.util.*;
 
 public class MatchingEngine {
-    private final Map<String, OrderBook> books = new HashMap<>();
+    private final Map<String, PQOrderBook> books = new HashMap<>();
 
     private final List<Trade> executedTrades = new ArrayList<>();
 
@@ -9,9 +9,9 @@ public class MatchingEngine {
     //void processOrder(Order order);
 
     public void processOrder(Order order) {
-        OrderBook book = books.computeIfAbsent(
+        PQOrderBook book = books.computeIfAbsent(
                 order.symbol,
-                s -> new OrderBook()
+                s -> new PQOrderBook()
         );
 
         List<Trade> trades = book.match(order);
@@ -27,7 +27,7 @@ public class MatchingEngine {
     //OrderBookSnapshot getOrderBook(String symbol);
 
     public OrderBookSnapshot getOrderBook(String symbol) {
-        OrderBook book = books.get(symbol);
+        PQOrderBook book = books.get(symbol);
         if (book == null) {
             return new OrderBookSnapshot(
                     Collections.emptyList(),
