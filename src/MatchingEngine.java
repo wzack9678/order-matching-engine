@@ -1,17 +1,23 @@
 import java.util.*;
+import java.util.function.Supplier;
 
 public class MatchingEngine {
-    private final Map<String, PQOrderBook> books = new HashMap<>();
+    private final Map<String, OrderBook> books = new HashMap<>();
 
     private final List<Trade> executedTrades = new ArrayList<>();
 
+    private final Supplier<OrderBook> orderBookFactory;
+
+    public MatchingEngine(Supplier<OrderBook> orderBookFactory) {
+        this.orderBookFactory = orderBookFactory;
+    }
 
     //void processOrder(Order order);
 
     public void processOrder(Order order) {
-        PQOrderBook book = books.computeIfAbsent(
+        OrderBook book = books.computeIfAbsent(
                 order.symbol,
-                s -> new PQOrderBook()
+                s -> orderBookFactory.get()
         );
 
         List<Trade> trades = book.match(order);
@@ -27,7 +33,7 @@ public class MatchingEngine {
     //OrderBookSnapshot getOrderBook(String symbol);
 
     public OrderBookSnapshot getOrderBook(String symbol) {
-        PQOrderBook book = books.get(symbol);
+        OrderBook book = books.get(symbol);
         if (book == null) {
             return new OrderBookSnapshot(
                     Collections.emptyList(),

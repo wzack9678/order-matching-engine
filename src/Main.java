@@ -18,7 +18,11 @@ public class Main {
 
     public static void main(String[] args) {
 
-        MatchingEngine engine = new MatchingEngine();
+        boolean useTreeMap = false;
+
+        MatchingEngine engine = useTreeMap
+                ? new MatchingEngine(TreeMapOrderBook::new)
+                : new MatchingEngine(PQOrderBook::new);
 
         // ===== 下单顺序很重要（时间优先） =====
         engine.processOrder(
